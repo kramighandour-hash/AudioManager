@@ -1,0 +1,49 @@
+using UnityEngine;
+using System.Collections;
+
+public class AudioManager : MonoBehaviour
+{
+    [SerializeField] private AudioClip shootSound;
+    [SerializeField] private AudioClip[] reloadSounds;
+    [SerializeField] private float shootVolume = 0.5f;
+    [SerializeField] private float reloadVolume = 0.3f;
+
+    private AudioSource audioSource;
+
+    void Start()
+    {
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+        }
+    }
+
+    public void PlayShootSound()
+    {
+        if (shootSound != null)
+        {
+            audioSource.PlayOneShot(shootSound, shootVolume);
+        }
+    }
+
+    public void PlayReloadSound()
+    {
+        if (reloadSounds.Length > 0)
+        {
+            StartCoroutine(PlayReloadSequence());
+        }
+    }
+
+    IEnumerator PlayReloadSequence()
+    {
+        foreach (AudioClip sound in reloadSounds)
+        {
+            if (sound != null)
+            {
+                audioSource.PlayOneShot(sound, reloadVolume);
+                yield return new WaitForSeconds(sound.length);
+            }
+        }
+    }
+}
